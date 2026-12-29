@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>60초 계산 도전 – 두뇌 게임</title>
+<meta name="description" content="60초 안에 계산 문제를 최대한 많이 맞혀 보세요. 맨날 두뇌 게임.">
+<!--
+  A public brain game: 60 seconds of quick arithmetic, four choices.
+  Own look: a school blackboard and chalk — dark green board,
+  white chalk numbers, a wooden chalk ledge. Light and dark alike.
+-->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: #1E3B32;
+    color: #F3F1E4;
+    font-family: Pretendard, system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+  }
+  main { max-width: 460px; margin: 0 auto; padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); min-height: 100dvh; display: flex; flex-direction: column; gap: 14px; }
+  .ad { min-height: 60px; border-radius: 10px; border: 1px dashed rgba(243,241,228,.28); display: flex; align-items: center; justify-content: center; color: rgba(243,241,228,.5); font-size: 12px; }
+  h1 { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 30px; margin: 0; text-wrap: balance; }
+  .sub { color: rgba(243,241,228,.75); font-size: 15px; line-height: 1.55; margin: 0; }
+  .panel { flex: 1; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  #start { align-items: center; text-align: center; gap: 22px; }
+  #start h1 { font-size: 36px; }
+  button.main {
+    border: 0; border-radius: 999px; padding: 16px 28px; font: 700 18px Pretendard, sans-serif;
+    background: #F3F1E4; color: #1E3B32; cursor: pointer; transition: transform 120ms ease-out;
+  }
+  button.main:active { transform: scale(.97); }
+  .board { display: none; flex-direction: column; gap: 14px; }
+  .board.on { display: flex; }
+  .stats { display: flex; justify-content: space-between; font-size: 14px; color: rgba(243,241,228,.75); font-variant-numeric: tabular-nums; }
+  .stats b { color: #F3F1E4; font-size: 18px; margin-left: 4px; }
+  .q {
+    text-align: center; font-size: 46px; font-weight: 700; letter-spacing: -0.02em;
+    padding: 18px 0; font-variant-numeric: tabular-nums;
+  }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice {
+    border: 2px solid rgba(243,241,228,.35); border-radius: 14px; background: transparent; color: #F3F1E4;
+    min-height: 58px; font: 700 26px Pretendard, sans-serif; font-variant-numeric: tabular-nums;
+    cursor: pointer; transition: transform 120ms ease-out, background 120ms;
+  }
+  .choice:active { transform: scale(.97); }
+  .choice.right { background: #8ED6A8; border-color: #8ED6A8; color: #1E3B32; }
+  .choice.wrong { background: #D77B6B; border-color: #D77B6B; }
+  .choice.off { pointer-events: none; opacity: .45; }
+  #end { display: none; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  #end.on { display: flex; }
+  #end .score { font-size: 56px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  #end .score span { font-size: 20px; color: rgba(243,241,228,.75); font-weight: 500; margin-left: 4px; }
+  #end .note { color: rgba(243,241,228,.75); font-size: 15px; margin: 0 0 18px; }
+  footer { text-align: center; font-size: 12px; color: rgba(243,241,228,.5); }
+</style>
+</head>
+<body>
+<main>
+  <div class="ad" id="adTop">광고</div>
+
+  <section class="panel" id="start">
+    <h1>60초 계산 도전</h1>
+    <p class="sub">60초 안에 계산 문제를 최대한 많이 맞혀 보세요.<br>틀려도 계속 풀 수 있어요.</p>
+    <button class="main" id="startBtn" type="button">시작하기</button>
+  </section>
+
+  <section class="panel board" id="board">
+    <div class="stats">
+      <span>남은 시간<b id="left">60</b>초</span>
+      <span>맞은 개수<b id="score">0</b></span>
+    </div>
+    <div class="q" id="q">7 × 8</div>
+    <div class="choices" id="choices"></div>
+  </section>
+
+  <section class="panel" id="end">
+    <h1>끝!</h1>
+    <div class="score"><span id="final"></span><span>개 맞혔어요</span></div>
+    <p class="note" id="note"></p>
+    <button class="main" id="againBtn" type="button">한 번 더</button>
+  </section>
+
+  <div class="ad" id="adBottom">광고</div>
+  <footer>맨날 두뇌 게임 · 60초 계산 도전</footer>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const startEl = $('start'), boardEl = $('board'), endEl = $('end');
+  const qEl = $('q'), choicesEl = $('choices');
+  const leftEl = $('left'), scoreEl = $('score');
+  let score = 0, left = 60, timer = null, cur = null, lock = false;
+
+  function rnd(n) { return Math.floor(Math.random() * n); }
+
+  function makeQuestion() {
+    const kind = rnd(3);
+    let a, b, op, ans;
+    if (kind === 0) { a = 2 + rnd(8); b = 2 + rnd(8); op = '×'; ans = a * b; }
+    else if (kind === 1) { a = 10 + rnd(80); b = 10 + rnd(80); op = '+'; ans = a + b; }
+    else { a = 30 + rnd(70); b = 5 + rnd(30); op = '−'; ans = a - b; }
+    const opts = new Set([ans]);
+    while (opts.size < 4) {
+      const d = ans + (rnd(2) ? 1 : -1) * (1 + rnd(9));
+      if (d > 0) opts.add(d);
+    }
+    return { text: a + ' ' + op + ' ' + b, ans, opts: [...opts].sort(() => Math.random() - 0.5) };
+  }
+
+  function show() {
+    cur = makeQuestion();
+    qEl.textContent = cur.text;
+    choicesEl.innerHTML = '';
+    cur.opts.forEach(v => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'choice'; b.textContent = String(v);
+      b.addEventListener('click', () => answer(b, v));
+      choicesEl.appendChild(b);
+    });
+  }
+
+  function answer(btn, v) {
+    if (lock) return;
+    lock = true;
+    const right = v === cur.ans;
+    btn.classList.add(right ? 'right' : 'wrong');
+    if (right) {
+      score++; scoreEl.textContent = String(score);
+    } else {
+      [...choicesEl.children].forEach(c => { if (Number(c.textContent) === cur.ans) c.classList.add('right'); });
+    }
+    setTimeout(() => { lock = false; if (left > 0) show(); }, right ? 120 : 520);
+  }
+
+  function start() {
+    score = 0; left = 60; lock = false;
+    scoreEl.textContent = '0'; leftEl.textContent = '60';
+    startEl.style.display = 'none'; endEl.classList.remove('on');
+    boardEl.classList.add('on');
+    show();
+    clearInterval(timer);
+    timer = setInterval(() => {
+      left--; leftEl.textContent = String(left);
+      if (left <= 0) finish();
+    }, 1000);
+  }
+
+  function finish() {
+    clearInterval(timer);
+    boardEl.classList.remove('on');
+    endEl.classList.add('on');
+    $('final').textContent = String(score);
+    let best = Number(localStorage.getItem('bestScore') || 0);
+    if (score > best) { localStorage.setItem('bestScore', String(score)); best = score; $('note').textContent = '최고 기록이에요!'; }
+    else { $('note').textContent = '최고 기록: ' + best + '개'; }
+  }
+
+  $('startBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', start);
+})();
+</script>
+</body>
+</html>
