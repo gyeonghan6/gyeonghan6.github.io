@@ -1,2 +1,348 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>오렌지 채널 추천템 모음</title></head><body></body></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오렌지 채널 추천템 모음</title>
+<meta name="description" content="유튜브 오렌지 채널 쇼츠에서 소개한 추천 아이템 링크를 모아 둔 페이지입니다.">
+<meta name="theme-color" content="#FFF6E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A120B" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="오렌지 채널 추천템 모음">
+<meta property="og:description" content="유튜브 오렌지 채널 쇼츠에서 소개한 추천 아이템 링크 모음">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍊</text></svg>">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #FFF6E9;
+    --bg-glow: #FFE7C7;
+    --card: #FFFFFF;
+    --ink: #2B1B0E;
+    --muted: #8A6A4F;
+    --orange: #FF7A18;
+    --orange-deep: #E85D00;
+    --orange-soft: #FFF0DC;
+    --line: #FFD9B0;
+    --shadow: 0 8px 24px rgba(232, 93, 0, .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1A120B;
+      --bg-glow: #2E1D0E;
+      --card: #26190F;
+      --ink: #FFF1E2;
+      --muted: #C2A38A;
+      --orange: #FF9A3C;
+      --orange-deep: #FFB266;
+      --orange-soft: #33200F;
+      --line: #4A2F1A;
+      --shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(120% 60% at 50% 0%, var(--bg-glow) 0%, transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-tap-highlight-color: transparent;
+    word-break: keep-all;
+  }
+  main {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 최상단 쿠팡 파트너스 대가성 고지 */
+  .disclosure {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--orange-soft);
+    border: 2px solid var(--orange);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .disclosure .badge {
+    flex: none;
+    background: var(--orange);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    border-radius: 999px;
+    padding: 3px 8px;
+    margin-top: 1px;
+  }
+
+  /* 채널 헤더 */
+  header.hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 26px 20px 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    font-size: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFD28F, #FF9A3C 55%, #FF7A18);
+    box-shadow: 0 8px 18px rgba(255, 122, 24, .35);
+    margin-bottom: 4px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+  a.channel {
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--orange);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(232, 93, 0, .28);
+    transition: transform 120ms ease-out, background 120ms;
+  }
+  a.channel:active { transform: scale(.97); }
+  a.channel:hover { background: var(--orange-deep); }
+  a.channel svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+
+  /* 상품 카드 구역 */
+  section.items { display: flex; flex-direction: column; gap: 10px; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 2px 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .section-title .count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange-deep);
+    background: var(--orange-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 8px;
+  }
+  #itemList { display: flex; flex-direction: column; gap: 10px; }
+
+  .empty {
+    background: var(--card);
+    border: 2px dashed var(--line);
+    border-radius: 20px;
+    padding: 30px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .empty .emoji { font-size: 40px; line-height: 1; }
+  .empty strong { font-size: 16.5px; font-weight: 800; }
+  .empty p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* ITEMS 배열에 링크가 추가되면 자동으로 그려지는 카드 */
+  a.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 120ms ease-out, border-color 120ms;
+  }
+  a.item:active { transform: scale(.98); }
+  a.item:hover { border-color: var(--orange); }
+  a.item .thumb {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--orange-soft);
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+  }
+  a.item .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  a.item .title { font-size: 15.5px; font-weight: 800; }
+  a.item .note { font-size: 13px; color: var(--muted); }
+  a.item .go {
+    flex: none;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--orange-deep);
+    white-space: nowrap;
+  }
+
+  /* 안내 문구 */
+  .notice {
+    margin: 2px 2px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--orange-soft);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 4px;
+    opacity: .85;
+  }
+</style>
+</head>
+<body>
+<main>
+  <!-- 쿠팡 파트너스 대가성 고지 (필수, 최상단) -->
+  <p class="disclosure" role="note">
+    <span class="badge">고지</span>
+    <span>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span>
+  </p>
+
+  <header class="hero">
+    <div class="logo" aria-hidden="true">🍊</div>
+    <h1>오렌지 채널 추천템 모음</h1>
+    <p class="sub">쇼츠에서 소개한 아이템을 한곳에서 편하게 확인해 보세요.</p>
+    <a class="channel" href="https://www.youtube.com/channel/UCnGVBS3HFIbBwrKT2J9uP0w" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2s-.2-1.4-.8-2c-.7-.8-1.6-.8-2-.9C16.4 4.1 12 4.1 12 4.1h0s-4.4 0-6.8.2c-.4.1-1.3.1-2 .9-.6.6-.8 2-.8 2S2.2 8.8 2.2 10.5v1.6c0 1.6.2 3.3.2 3.3s.2 1.4.8 2c.7.8 1.7.8 2.1.9 1.6.2 6.7.2 6.7.2s4.4 0 6.8-.2c.4-.1 1.3-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.3v-1.6c0-1.6-.2-3.3-.2-3.3zM10 14.6V9.1l5.3 2.8L10 14.6z"/></svg>
+      유튜브 오렌지 채널 보기
+    </a>
+  </header>
+
+  <section class="items" aria-labelledby="itemsTitle">
+    <h2 class="section-title" id="itemsTitle">
+      추천템 <span class="count" id="itemCount">0</span>
+    </h2>
+    <div id="itemList">
+      <div class="empty" id="emptyState">
+        <span class="emoji" aria-hidden="true">🛍️</span>
+        <strong>추천 상품 링크를 준비 중이에요!</strong>
+        <p>곧 쇼츠에 소개한 아이템이 여기에 올라옵니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="notice">
+    ※ 링크를 통해 24시간 내 구매 시 일정 수수료가 발생할 수 있으며, 구매 가격은 동일합니다.
+  </p>
+
+  <footer>© 오렌지 채널</footer>
+</main>
+
+<script>
+  /*
+   * 추천 상품 데이터
+   * ------------------------------------------------------------
+   * 쿠팡 파트너스 제휴 링크가 발급되면 아래 배열에 항목을 추가하세요.
+   * 페이지를 열면 ITEMS에 담긴 카드가 자동으로 그려집니다.
+   *
+   * 항목 모양:
+   *   {
+   *     title: "상품 이름",
+   *     note:  "한 줄 소개 (선택)",
+   *     emoji: "🍊 (선택, 없으면 기본값)",
+   *     url:   "쿠팡 파트너스에서 발급받은 제휴 링크"
+   *   }
+   *
+   * url이 비어 있는 항목은 표시하지 않습니다.
+   */
+  const ITEMS = [];
+
+  (function renderItems() {
+    const list = document.getElementById('itemList');
+    const empty = document.getElementById('emptyState');
+    const count = document.getElementById('itemCount');
+    if (!list || !count) return;
+
+    const valid = ITEMS.filter(function (item) {
+      return item && typeof item.url === 'string' && /^https:\/\//.test(item.url.trim());
+    });
+
+    count.textContent = String(valid.length);
+    if (valid.length === 0) {
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.remove();
+
+    valid.forEach(function (item) {
+      const a = document.createElement('a');
+      a.className = 'item';
+      a.href = item.url.trim();
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer sponsored';
+
+      const thumb = document.createElement('span');
+      thumb.className = 'thumb';
+      thumb.setAttribute('aria-hidden', 'true');
+      thumb.textContent = item.emoji || '🍊';
+
+      const body = document.createElement('span');
+      body.className = 'body';
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = item.title || '추천템';
+      body.appendChild(title);
+      if (item.note) {
+        const note = document.createElement('span');
+        note.className = 'note';
+        note.textContent = item.note;
+        body.appendChild(note);
+      }
+
+      const go = document.createElement('span');
+      go.className = 'go';
+      go.textContent = '보러 가기 →';
+
+      a.appendChild(thumb);
+      a.appendChild(body);
+      a.appendChild(go);
+      list.appendChild(a);
+    });
+  })();
+</script>
+</body>
+</html>
